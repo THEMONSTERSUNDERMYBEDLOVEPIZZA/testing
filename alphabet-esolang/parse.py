@@ -1,5 +1,8 @@
 import json
 from pathlib import Path
+
+variables = {}
+
 with open("/workspaces/testing/alphabet-esolang/tokens.json", "r", encoding="utf-8") as file:
     tokens = json.load(file)
 
