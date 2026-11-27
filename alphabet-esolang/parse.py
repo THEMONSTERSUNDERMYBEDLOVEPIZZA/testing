@@ -15,7 +15,7 @@ for line in content.splitlines():
             lexedcontent += (tokens[c])
         else:
             lexedcontent += c
-
+lexedlines = []
 for line in lexedcontent.splitlines():
     toklist = []
     toklist = line.split()
