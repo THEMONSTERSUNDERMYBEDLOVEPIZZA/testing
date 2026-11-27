@@ -10,9 +10,14 @@ lexedcontent = ""
 for line in content.splitlines():
     linestr = ""
     for c in line:
-        if (c != " " and c != ";" and c != "."):
+        if (c != " " and c != ";" and c != "." and c != "\n"):
             linestr += c
         elif (c == " " or c == ";" or c == "."):
             if(linestr in syntax):
                 lexedcontent += syntax[linestr]
+                if (c == ";"):
+                    lexedcontent += "\n"
+                else:
+                    lexedcontent += c
+            linestr = ""
 print(lexedcontent)
