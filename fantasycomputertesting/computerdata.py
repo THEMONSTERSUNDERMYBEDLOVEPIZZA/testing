@@ -1,22 +1,23 @@
-register = [
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00,
-    0x00,0x00,0x00,0x00
-]
-#the register holds 64 bytes
+registers = {
+    "OUT" : 0x00, #Output register
+    "REG0" : 0x0000,
+    "REG1" : 0x0000,
+    "REG2" : 0x0000,
+    "REG3" : 0x0000,
+    "REG4" : 0x0000,
+    "REG5" : 0x0000,
+    "REG6" : 0x0000,
+    "REG7" : 0x0000,
+    "REG8" : 0x0000,
+    "REG9" : 0x0000,
+    "REG10": 0x0000,
+    "COLR" : 0x000000, #Color Register
+    "INR0" : 0x00, #Input register 0
+    "INR1" : 0x00, #Input register 1
+    "INR2" : 0x00, #Input register 2
+    "INR3" : 0x00, #Input register 3
+    "INR4" : 0x00 #Input register 4
+}
 RAM = [
     0x00,0x00,0x00,0x00,
     0x00,0x00,0x00,0x00,
@@ -195,6 +196,45 @@ ROM = [
 #The ROM holds 280 bytes
 def mov(location,index,value):
     if (location == "reg"):
-        register[index] = value
+        global registers
+        registers[index] = value
     elif (location == "RAM"):
+        global RAM
         RAM[index] = value
+def add(location,index,add):
+    if (location == "reg"):
+        global registers
+        registers[index] += add
+    elif (location == "RAM"):
+        global RAM
+        RAM[index] += add
+def sub(location,index,sub):
+    if (location == "reg"):
+        global registers
+        registers[index] -= sub
+    elif (location == "RAM"):
+        global RAM
+        RAM[index] -= sub
+def inc(location,index):
+    if (location == "reg"):
+        global registers
+        registers[index] += 1
+    elif (location == "RAM"):
+        global RAM
+        RAM[index] += 1
+def dec(location,index):
+    if (location == "reg"):
+        global registers
+        registers[index] -= 1
+    elif (location == "RAM"):
+        global RAM
+        RAM[index] -= 1
+def clreg(index):
+    global registers
+    registers[index] = 0x00
+def regr(index):
+    return registers[index]
+def RAMr(index):
+    return RAM[index]
+def ROMr(index):
+    return ROM[index]
