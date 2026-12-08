@@ -1,0 +1,21 @@
+def MULT
+    loop times $2
+        ADD REG1, $1
+    endloop
+enddef
+def FACT
+    MOV REG1, $1
+    loop factorial $1
+        loop times $x
+            ADD REG1, $1
+        endloop
+    endloop
+enddef
+def SQR
+    MOV REG1, $1
+    loop square $2
+        loop times $1
+            ADD REG1, $1
+        endloop
+    endloop
+enddef

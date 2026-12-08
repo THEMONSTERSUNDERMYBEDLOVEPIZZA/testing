@@ -22,20 +22,24 @@ def interpret(text):
         if (tokens != []):
             for t in tokens:
                 if (not comment):
-                    if (t == "ROMR"):
+                    if (t == "ROMR" and currfun == ""):
                         tokens[tnum] = ROM[int(tokens[tnum + 1])]
                         tokens.pop(tnum + 1)
                         tnum -= 1
-                    elif (t == "REGR"):
+                    elif (t == "REGR" and currfun == ""):
                         tokens[tnum] = registers[tokens[tnum + 1]]
                         tokens.pop(tnum + 1)
                         tnum -= 1
-                    elif (t == "RAMR"):
+                    elif (t == "RAMR" and currfun == ""):
                         tokens[tnum] = RAM[int(tokens[tnum + 1])]
                         tokens.pop(tnum + 1)
                         tnum -= 1
+                    elif (t == "ORD"):
+                        if (currfun == ""):
+                            tokens[tnum] = ord(tokens[tnum + 1].replace(" ",""))
                     elif (t in pointers):
                         tokens[tnum] = ROM[pointers[tokens[tnum]]]
+
                 else:
                     tnum -= 1
                 tnum += 1
@@ -65,6 +69,10 @@ def interpret(text):
                 sub("reg",tokens[1].replace(",",""),int(tokens[2]))
                 if (tokens[1] == "OUT,"):
                    print(ord(registers["OUT"]),end="")
+            elif (tokens[0] == "DIV"):
+                div("reg",tokens[1].replace(",",""),int(tokens[2]))
+                if (tokens[1] == "OUT,"):
+                   print(ord(registers["OUT"]),end="")
             elif (tokens[0] == "INC" and currfun == "" and currloop == ""):
                 inc("reg",int(tokens[1]))
                 if (tokens[1] == "OUT"):
@@ -89,9 +97,9 @@ def interpret(text):
 with open("/Users/MALATEYOURWAFFLES/testing/fantasycomputertesting/SCALEdata.txt") as fi:
     for l in fi:
         interpret(l)
-        if (l.split()[0] == "fun"):
-            tokens = l.split()
-            execute = functions[l.split()[1]].replace("\t","")
+        if (l.split()[0] in functions):
+            tokens = ["fun"] + l.split()
+            execute = functions[tokens[1]].replace("\t","")
             if (len(tokens) >= 3):
                 execute = execute.replace("$1",tokens[2])
             if (len(tokens) >= 4):
@@ -100,18 +108,18 @@ with open("/Users/MALATEYOURWAFFLES/testing/fantasycomputertesting/SCALEdata.txt
                 execute = execute.replace("$3",tokens[4])
             if (len(tokens) >= 6):
                 execute = execute.replace("$4",tokens[5])
+            if (len(tokens) >= 7):
+                execute = execute.replace("$5",tokens[6])
             for line in execute.splitlines():
                 interpret(line)
                 if (len(line.split()) == 1):
-                    if (line.split()[0] == "endloop"):
+                    if (line.split()[0] == "endloop" and currfun == ""):
                         loop = loops[currloop]
                         currloop = ""
                         for i in range(loop[1]):
                             for lline in loop[0].splitlines():
                                 interpret(lline.replace("$x",str(i)).replace("\t",""))
         elif (l.split()[0] == "endloop" and currfun == ""):
-            print(loops[currloop])
-            print("hi")
             for i in range(loops[currloop][1]):
                 for line in loops[currloop][0].splitlines():
                     interpret(line.replace("$x",str(i)).replace("\t",""))

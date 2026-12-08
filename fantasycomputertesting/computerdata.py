@@ -216,6 +216,13 @@ def sub(location,index,sub):
     elif (location == "RAM"):
         global RAM
         RAM[index] -= sub
+def div(location,index,div):
+    if (location == "reg"):
+        global registers
+        registers[index] /= div
+    elif (location == "RAM"):
+        global RAM
+        RAM[index] /= div
 def inc(location,index):
     if (location == "reg"):
         global registers

@@ -1,0 +1,19 @@
+def PRN8
+    MOV OUT, ORD $1 
+enddef
+def PRNNEW
+    MOV OUT, 10
+enddef
+def PRNSPACE
+    MOV OUT, 32
+enddef
+def PRN16
+    MOV OUT, ORD $1
+    MOV OUT, ORD $2
+enddef
+def PRN32
+    MOV OUT, ORD $1
+    MOV OUT, ORD $2
+    MOV OUT, ORD $3
+    MOV OUT, ORD $4
+enddef
