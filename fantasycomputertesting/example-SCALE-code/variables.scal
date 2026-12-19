@@ -14,28 +14,27 @@ enddef
 def signed_int
     ;$1 is the name, $2 is the value, and $3 is whether it's positive.
     ;(1 = positive, 0 = not positive)
-    RAMPOINTER $2 $1
-    MOV REG1 $1
+    RAMPOINTER $2 REGR REG10
+    MOV REG1 REGR REG10
     ADD REG1 1
     RAMPOINTER $2ISPOS REGR REG1
-    MOVRAM $2 $3
-    MOVRAM REGR REG1 $4
+    MOVRAM $1 $2
+    MOVRAM REGR REG1 $3
     MOV REG1 0
     ADD REG10 1
 enddef
 def vector
-    ;$1 = location
-    ;$2 = name
-    ;$3 = length
+    ;$1 = name
+    ;$2 = length
     ;the vector function does not define the actual values of all the items
     ;the vector function just states the length
-    MOV REG1 $1 ;The location
-    MOV REG2 $3 ;The length
+    MOV REG1 REGR REG10 ;The location
+    MOV REG2 $2 ;The length
     MOV REG3 0 ;The counter
     MOV REG4 REGR REG1 ;The index
     loop REGR REG2
         ADD REG4 REGR REG3
-        RAMPOINTER || $2 CONC REGR REG3 || REG4
+        RAMPOINTER || $1 CONC REGR REG3 || REG4
         INC REG3
         MOV REG4 REGR REG1
     endloop
@@ -43,7 +42,15 @@ def vector
     MOV REG2 0
     MOV REG3 0
     MOV REG4 0
+    ADD REG10 1
 enddef
 def print
-    REG
+    MOV OUT ORD $1
+enddef
+def bool
+    ;1 is the name, 2 is the value (true or false)
+    if $1 == true
+        RAMPOINTER $1 REG10
+        MOVRAM REGR REG10 $2
+    ADD REG10 1
 enddef

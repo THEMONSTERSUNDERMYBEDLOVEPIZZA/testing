@@ -6,6 +6,7 @@ loops = {}
 currfun = ""
 currloop = ""
 rampointers = {}
+ifcont = True
 def interpret(text):
         global functions
         global linenum
@@ -14,6 +15,7 @@ def interpret(text):
         global loops
         global pointers
         global rampointers
+        global ifcont
         tokens = text.split()
         tnum = 0
         comment = False
@@ -68,6 +70,14 @@ def interpret(text):
                             tokens.pop(tnum)
                             break
                 tnum += 1
+            if (tokens[0] == "else"):
+                if (ifcont == False):
+                    ifcont = True
+                if (ifcont == True):
+                    ifcont = False
+                tokens.pop(0)
+            if (tokens[0] == "fi"):
+                ifcont = True
             if (tokens[0] == "MOV" and currfun == "" and currloop == ""):
                 mov("reg",tokens[1].replace(",",""),int(tokens[2]))
                 if (tokens[1] == "OUT,"):
@@ -109,6 +119,29 @@ def interpret(text):
                 pointers[tokens[1]] = int(tokens[2])
             elif (tokens[0] == "RAMPOINTER" and currloop == "" and currfun == ""):
                 pointers[tokens[1]] = int(tokens[2])
+            elif (tokens[0] == "if"):
+                if (tokens[2] == "=="):
+                    try:
+                        if (int(tokens[1]) == int(tokens[3])):
+                            ifcont = True
+                        else:
+                            ifcont = False
+                    except:
+                        if (tokens[1] == tokens[3]):
+                            ifcont = True
+                        else:
+                            ifcont = False
+                elif (tokens[2] == "!="):
+                    try:
+                        if (int(tokens[1]) != int(tokens[3])):
+                            ifcont = True
+                        else:
+                            ifcont = False
+                    except:
+                        if (tokens[1] != tokens[3]):
+                            ifcont = True
+                        else:
+                            ifcont = False
         linenum += 1
 with open("/Users/MALATEYOURWAFFLES/testing/fantasycomputertesting/SCALEdata.txt") as fi:
     for l in fi:
