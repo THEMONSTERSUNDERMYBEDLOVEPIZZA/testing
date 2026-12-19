@@ -1,16 +1,18 @@
+MOV REG10 ;REG10 decides where a variable goes
 def unsigned_int
-    ;$1 is the location, $2 is the name, and $3 is the value.
-    RAMPOINTER $2 $1
-    MOVRAM $2 $3
+    ;$1 is the name, and $2 is the value.
+    RAMPOINTER $1 REG10
+    MOVRAM REG10 $2
+    ADD REG10 1
 enddef
 def char
-    ;$1 is the location, $2 is the name, and $3 is the value as a character.
-    RAMPOINTER $2 $1
-    MOVRAM $2 ORD $3
+    ;$1 is the name, and $2 is the value as a character.
+    RAMPOINTER $1 REG10
+    MOVRAM REG10 ORD $2
+    ADD REG10 1
 enddef
 def signed_int
-    ;$1 is the location,$2 is the name, 
-    ;$3 is the value, and $4 is whether it's positive.
+    ;$1 is the name, $2 is the value, and $3 is whether it's positive.
     ;(1 = positive, 0 = not positive)
     RAMPOINTER $2 $1
     MOV REG1 $1
@@ -19,6 +21,7 @@ def signed_int
     MOVRAM $2 $3
     MOVRAM REGR REG1 $4
     MOV REG1 0
+    ADD REG10 1
 enddef
 def vector
     ;$1 = location
@@ -40,4 +43,7 @@ def vector
     MOV REG2 0
     MOV REG3 0
     MOV REG4 0
+enddef
+def print
+    REG
 enddef
