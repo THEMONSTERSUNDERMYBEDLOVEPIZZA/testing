@@ -5,6 +5,7 @@ functions = {}
 loops = {}
 currfun = ""
 currloop = ""
+rampointers = {}
 def interpret(text):
         global functions
         global linenum
@@ -12,6 +13,7 @@ def interpret(text):
         global currloop
         global loops
         global pointers
+        global rampointers
         tokens = text.split()
         tnum = 0
         comment = False
@@ -39,9 +41,21 @@ def interpret(text):
                             tokens[tnum] = ord(tokens[tnum + 1].replace(" ",""))
                     elif (t in pointers):
                         tokens[tnum] = ROM[pointers[tokens[tnum]]]
-
+                    elif (t in rampointers):
+                        tokens[tnum] = RAM[rampointers[tokens[tnum]]]
+                    elif (t in ["||","|"]):
+                        tokens.pop(tnum)
+                        tnum -= 1
                 else:
                     tnum -= 1
+                tnum += 1
+            tnum = 0 
+            for t in tokens:
+                if (t == "CONC"):
+                    tokens[tnum] = tokens[tnum - 1] + tokens[tnum + 1]
+                    tokens.pop(tnum - 1)
+                    tnum -= 1
+                    tokens.pop(tnum + 1)
                 tnum += 1
             tnum = 0
             for t in tokens:
@@ -91,7 +105,9 @@ def interpret(text):
             elif (tokens[0] == "loop" and currfun == ""):
                 loops[tokens[1]] = ["",int(tokens[2])]
                 currloop = tokens[1]
-            elif (tokens[0] == "ROMPOINTER"):
+            elif (tokens[0] == "ROMPOINTER" and currloop == "" and currfun == ""):
+                pointers[tokens[1]] = int(tokens[2])
+            elif (tokens[0] == "RAMPOINTER" and currloop == "" and currfun == ""):
                 pointers[tokens[1]] = int(tokens[2])
         linenum += 1
 with open("/Users/MALATEYOURWAFFLES/testing/fantasycomputertesting/SCALEdata.txt") as fi:
