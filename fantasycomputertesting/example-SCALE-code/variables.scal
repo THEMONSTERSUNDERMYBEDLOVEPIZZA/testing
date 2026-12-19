@@ -1,0 +1,43 @@
+def unsigned_int
+    ;$1 is the location, $2 is the name, and $3 is the value.
+    RAMPOINTER $2 $1
+    MOVRAM $2 $3
+enddef
+def char
+    ;$1 is the location, $2 is the name, and $3 is the value as a character.
+    RAMPOINTER $2 $1
+    MOVRAM $2 ORD $3
+enddef
+def signed_int
+    ;$1 is the location,$2 is the name, 
+    ;$3 is the value, and $4 is whether it's positive.
+    ;(1 = positive, 0 = not positive)
+    RAMPOINTER $2 $1
+    MOV REG1 $1
+    ADD REG1 1
+    RAMPOINTER $2ISPOS REGR REG1
+    MOVRAM $2 $3
+    MOVRAM REGR REG1 $4
+    MOV REG1 0
+enddef
+def vector
+    ;$1 = location
+    ;$2 = name
+    ;$3 = length
+    ;the vector function does not define the actual values of all the items
+    ;the vector function just states the length
+    MOV REG1 $1 ;The location
+    MOV REG2 $3 ;The length
+    MOV REG3 0 ;The counter
+    MOV REG4 REGR REG1 ;The index
+    loop REGR REG2
+        ADD REG4 REGR REG3
+        RAMPOINTER || $2 CONC REGR REG3 || REG4
+        INC REG3
+        MOV REG4 REGR REG1
+    endloop
+    MOV REG1 0
+    MOV REG2 0
+    MOV REG3 0
+    MOV REG4 0
+enddef
