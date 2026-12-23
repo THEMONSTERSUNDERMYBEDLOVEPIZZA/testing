@@ -5,6 +5,7 @@ functions = {}
 loops = {}
 currfun = ""
 currloop = ""
+contin = True
 def interpret(text):
         global functions
         global linenum
@@ -20,6 +21,8 @@ def interpret(text):
         if (currloop != ""):
             loops[currloop][0] += text + "\n"
         if (tokens != []):
+            if (not contin and tokens[0] != "fi" and tokens[0] != "else"):
+                return True
             for t in tokens:
                 if (not comment):
                     if (t == "ROMR" and currfun == ""):
@@ -93,7 +96,25 @@ def interpret(text):
                 currloop = tokens[1]
             elif (tokens[0] == "ROMPOINTER"):
                 pointers[tokens[1]] = int(tokens[2])
-        linenum += 1
+            elif (tokens[0] == "if"):
+                condition = []
+                inum = 0
+                cadd = False
+                for t in tokens:
+                    if (inum == condition.index("[")):
+                        cadd = True
+                    elif (inum == condition.index("]")):
+                        cadd = False
+                    elif (cadd):
+                        condition.append(t)
+                if (condition[0] in pointers):
+                    condition[0] = pointers[condition[0]]
+                elif (condition[0] in registers):
+                    condition[0] = registers[condition[0]]
+                if (condition[2] in pointers):
+                    condition[2] = pointers[condition[2]]
+                elif (condition[2] in registers):
+                        condition[2] = registers[condition[2]]
 with open("/Users/MALATEYOURWAFFLES/testing/fantasycomputertesting/SCALEdata.txt") as fi:
     for l in fi:
         interpret(l)
