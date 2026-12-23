@@ -6,6 +6,8 @@ loops = {}
 currfun = ""
 currloop = ""
 contin = True
+rampointers = {}
+ifcont = True
 def interpret(text):
         global functions
         global linenum
@@ -13,6 +15,8 @@ def interpret(text):
         global currloop
         global loops
         global pointers
+        global rampointers
+        global ifcont
         tokens = text.split()
         tnum = 0
         comment = False
@@ -42,9 +46,21 @@ def interpret(text):
                             tokens[tnum] = ord(tokens[tnum + 1].replace(" ",""))
                     elif (t in pointers):
                         tokens[tnum] = ROM[pointers[tokens[tnum]]]
-
+                    elif (t in rampointers):
+                        tokens[tnum] = RAM[rampointers[tokens[tnum]]]
+                    elif (t in ["||","|"]):
+                        tokens.pop(tnum)
+                        tnum -= 1
                 else:
                     tnum -= 1
+                tnum += 1
+            tnum = 0 
+            for t in tokens:
+                if (t == "CONC"):
+                    tokens[tnum] = tokens[tnum - 1] + tokens[tnum + 1]
+                    tokens.pop(tnum - 1)
+                    tnum -= 1
+                    tokens.pop(tnum + 1)
                 tnum += 1
             tnum = 0
             for t in tokens:
@@ -57,6 +73,14 @@ def interpret(text):
                             tokens.pop(tnum)
                             break
                 tnum += 1
+            if (tokens[0] == "else"):
+                if (ifcont == False):
+                    ifcont = True
+                if (ifcont == True):
+                    ifcont = False
+                tokens.pop(0)
+            if (tokens[0] == "fi"):
+                ifcont = True
             if (tokens[0] == "MOV" and currfun == "" and currloop == ""):
                 mov("reg",tokens[1].replace(",",""),int(tokens[2]))
                 if (tokens[1] == "OUT,"):
@@ -94,27 +118,11 @@ def interpret(text):
             elif (tokens[0] == "loop" and currfun == ""):
                 loops[tokens[1]] = ["",int(tokens[2])]
                 currloop = tokens[1]
-            elif (tokens[0] == "ROMPOINTER"):
+            elif (tokens[0] == "ROMPOINTER" and currloop == "" and currfun == ""):
                 pointers[tokens[1]] = int(tokens[2])
-            elif (tokens[0] == "if"):
-                condition = []
-                inum = 0
-                cadd = False
-                for t in tokens:
-                    if (inum == condition.index("[")):
-                        cadd = True
-                    elif (inum == condition.index("]")):
-                        cadd = False
-                    elif (cadd):
-                        condition.append(t)
-                if (condition[0] in pointers):
-                    condition[0] = pointers[condition[0]]
-                elif (condition[0] in registers):
-                    condition[0] = registers[condition[0]]
-                if (condition[2] in pointers):
-                    condition[2] = pointers[condition[2]]
-                elif (condition[2] in registers):
-                        condition[2] = registers[condition[2]]
+            elif (tokens[0] == "RAMPOINTER" and currloop == "" and currfun == ""):
+                pointers[tokens[1]] = int(tokens[2])
+        linenum += 1
 with open("/Users/MALATEYOURWAFFLES/testing/fantasycomputertesting/SCALEdata.txt") as fi:
     for l in fi:
         interpret(l)
